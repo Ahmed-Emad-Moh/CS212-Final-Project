@@ -7,7 +7,7 @@ A C++ console application for managing books, borrowing, reservations and transa
 ## Team Members
 
 - Ahmed Emad Mohammed - 200069066
-- Ahmed Tareq Salah - 200069060
+- Ahmed Tarek Salah - 200069060
 - Amr Ahmed Farouk - 200068996
 - Mahmoud Amgad Eid - 200068990
 - Youssef Wael Abdelgayed - 200067312
