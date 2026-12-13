@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PentaBook — Library Borrowing Desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="js/deskEngine.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <rect x="3" y="4" width="22" height="20" rx="4" fill="#1F4E3D" />
+            <path d="M8 8.5V19.5M11 8.5V19.5M14 8.5V19.5M17 8.5V19.5M20 8.5V19.5" stroke="#F7F5F0" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">PentaBook</span>
+          <span class="brand-sub">Library Borrowing Desk</span>
+        </div>
+      </div>
+
+      <nav class="primary-nav" aria-label="Desk sections">
+        <button type="button" class="nav-tab is-active" data-section="catalog" aria-selected="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+          </svg>
+          <span>Catalog</span>
+        </button>
+        <button type="button" class="nav-tab" data-section="borrowing" aria-selected="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 3h5v5" />
+            <path d="M8 3H3v5" />
+            <path d="M21 3l-7 7" />
+            <path d="M3 3l7 7" />
+            <path d="M16 21h5v-5" />
+            <path d="M8 21H3v-5" />
+            <path d="M21 21l-7-7" />
+            <path d="M3 21l7-7" />
+          </svg>
+          <span>Borrowing</span>
+        </button>
+        <button type="button" class="nav-tab" data-section="records" aria-selected="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9" />
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+          </svg>
+          <span>Records</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- ==================== SECTION 1: CATALOG ==================== -->
+    <section id="section-catalog" class="desk-section is-active" aria-labelledby="catalog-heading">
+      <div class="section-header">
+        <div>
+          <h1 id="catalog-heading" class="section-title">Book Catalog</h1>
+          <p class="section-desc">
+            Manage books in the linked-list catalog, look up entries by BST code or linear title search, and maintain copy counts.
+          </p>
+        </div>
+      </div>
+
+      <!-- Summary Stats (from Display Catalog) -->
+      <div class="stats-grid" aria-label="Catalog summary">
+        <div class="stat-card">
+          <span class="stat-label">Titles</span>
+          <span class="stat-value" id="stat-titles">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Total Copies</span>
+          <span class="stat-value" id="stat-copies">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Borrowed</span>
+          <span class="stat-value" id="stat-borrowed">0</span>
+        </div>
+        <div class="stat-card stat-card--accent">
+          <span class="stat-label">Available</span>
+          <span class="stat-value" id="stat-available">0</span>
+        </div>
+      </div>
+
+      <div class="catalog-layout">
+        <!-- Left column: Search + Catalog table -->
+        <div class="catalog-primary">
+          <!-- Search Panel (Cases 5 & 6) -->
+          <div class="card">
+            <div class="card-header card-header--split">
+              <div>
+                <h2 class="card-title">Search Catalog</h2>
+                <p class="card-subtitle">Find a book by unique code (BST) or substring match on title (linear search).</p>
+              </div>
+              <div class="segmented" role="tablist" aria-label="Search mode">
+                <button type="button" class="segmented-btn is-active" data-search-mode="code" role="tab" aria-selected="true">
+                  By Code (BST)
+                </button>
+                <button type="button" class="segmented-btn" data-search-mode="title" role="tab" aria-selected="false">
+                  By Title (Linear)
+                </button>
+              </div>
+            </div>
+
+            <form id="form-search-code" class="search-form">
+              <div class="input-row">
+                <div class="field-group field-grow">
+                  <label for="search-code-input" class="field-label">Book code</label>
+                  <input
+                    id="search-code-input"
+                    type="number"
+                    step="1"
+                    placeholder="Enter book code (e.g. 101)"
+                    class="input"
+                    required
+                  />
+                </div>
+                <button type="submit" class="btn btn-primary align-end">Search (BST)</button>
+              </div>
+            </form>
+
+            <form id="form-search-title" class="search-form is-hidden">
+              <div class="input-row">
+                <div class="field-group field-grow">
+                  <label for="search-title-input" class="field-label">Title (or part of it)</label>
+                  <input
+                    id="search-title-input"
+                    type="text"
+                    placeholder="Enter full or partial title"
+                    class="input"
+                  />
+                </div>
+                <button type="submit" class="btn btn-primary align-end">Search (Linear)</button>
+              </div>
+            </form>
+
+            <div id="search-result" class="result-container is-hidden" aria-live="polite"></div>
+          </div>
+
+          <!-- Display Catalog Table (Case 4) -->
+          <div class="card">
+            <div class="card-header card-header--split">
+              <div>
+                <h2 class="card-title">Catalog List</h2>
+                <p class="card-subtitle">Singly linked list traversal from head (most recently added first).</p>
+              </div>
+              <button type="button" id="btn-refresh-catalog" class="btn btn-ghost btn-sm">Refresh View</button>
+            </div>
+
+            <div id="catalog-table-wrapper">
+              <div class="empty-state" id="catalog-empty">
+                <p class="empty-title">[Info] The catalog is empty.</p>
+                <p class="empty-hint">Add a book using the Catalog Actions panel to begin.</p>
+              </div>
+
+              <div class="table-scroll is-hidden" id="catalog-table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Code</th>
+                      <th>Title</th>
+                      <th class="num">Copies</th>
+                      <th class="num">Borrowed</th>
+                      <th class="num">Available</th>
+                      <th class="num">Waiting</th>
+                      <th class="actions-col">Quick Fill</th>
+                    </tr>
+                  </thead>
+                  <tbody id="catalog-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right column: Catalog Operations (Cases 1, 3, 13, 2) -->
+        <aside class="catalog-actions">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Catalog Operations</h2>
+              <p class="card-subtitle">Add, rename, expand copies, or remove books.</p>
+            </div>
+
+            <div class="action-tabs" role="tablist" aria-label="Catalog actions">
+              <button type="button" class="action-tab is-active" data-catalog-action="add" role="tab" aria-selected="true">Add Book</button>
+              <button type="button" class="action-tab" data-catalog-action="update" role="tab" aria-selected="false">Update Title</button>
+              <button type="button" class="action-tab" data-catalog-action="copies" role="tab" aria-selected="false">Add Copies</button>
+              <button type="button" class="action-tab" data-catalog-action="remove" role="tab" aria-selected="false">Remove</button>
+            </div>
+
+            <!-- Case 1: Add Book -->
+            <form id="form-add-book" class="action-form" data-action-panel="add">
+              <div class="field-group">
+                <label for="add-code" class="field-label">Book code (positive number)</label>
+                <input id="add-code" type="number" min="1" step="1" class="input" placeholder="e.g. 101" required />
+              </div>
+              <div class="field-group">
+                <label for="add-title" class="field-label">Title</label>
+                <input id="add-title" type="text" class="input" placeholder="Enter book title" required />
+              </div>
+              <div class="field-group">
+                <label for="add-copies" class="field-label">Number of copies</label>
+                <input id="add-copies" type="number" min="1" step="1" class="input" placeholder="e.g. 3" required />
+              </div>
+              <button type="submit" class="btn btn-primary btn-full">Add Book</button>
+            </form>
+
+            <!-- Case 3: Update Book Title -->
+            <form id="form-update-title" class="action-form is-hidden" data-action-panel="update">
+              <div class="field-group">
+                <label for="update-code" class="field-label">Book code</label>
+                <input id="update-code" type="number" step="1" class="input" placeholder="Enter existing book code" required />
+                <div id="update-book-hint" class="inline-hint"></div>
+              </div>
+              <div class="field-group">
+                <label for="update-title" class="field-label">New title</label>
+                <input id="update-title" type="text" class="input" placeholder="Enter new title" required />
+              </div>
+              <button type="submit" class="btn btn-primary btn-full">Update Title</button>
+            </form>
+
+            <!-- Case 13: Add Copies -->
+            <form id="form-add-copies" class="action-form is-hidden" data-action-panel="copies">
+              <div class="field-group">
+                <label for="copies-code" class="field-label">Book code</label>
+                <input id="copies-code" type="number" step="1" class="input" placeholder="Enter existing book code" required />
+                <div id="copies-book-hint" class="inline-hint"></div>
+              </div>
+              <div class="field-group">
+                <label for="copies-extra" class="field-label">How many copies to add</label>
+                <input id="copies-extra" type="number" min="1" step="1" class="input" placeholder="e.g. 2" required />
+              </div>
+              <button type="submit" class="btn btn-primary btn-full">Add Copies</button>
+            </form>
+
+            <!-- Case 2: Remove Book -->
+            <form id="form-remove-book" class="action-form is-hidden" data-action-panel="remove">
+              <div class="field-group">
+                <label for="remove-code" class="field-label">Code of the book to remove</label>
+                <input id="remove-code" type="number" step="1" class="input" placeholder="Enter book code" required />
+                <div id="remove-book-hint" class="inline-hint"></div>
+              </div>
+              <p class="form-note">Books can only be removed when 0 copies are currently borrowed.</p>
+              <button type="submit" class="btn btn-danger btn-full">Remove Book</button>
+            </form>
+
+            <div id="catalog-action-feedback" class="feedback-box is-hidden" aria-live="polite"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 2: BORROWING ==================== -->
+    <section id="section-borrowing" class="desk-section" aria-labelledby="borrowing-heading">
+      <div class="section-header">
+        <div>
+          <h1 id="borrowing-heading" class="section-title">Borrowing &amp; Reservations</h1>
+          <p class="section-desc">
+            Borrow available copies with a unique borrower ID, return loans, join FIFO waiting queues, or inspect queues per book.
+          </p>
+        </div>
+      </div>
+
+      <div class="borrowing-grid">
+        <!-- Case 7: Borrow a copy -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Borrow a Copy</h2>
+            <p class="card-subtitle">Assigns a unique Borrower ID needed later to return the book.</p>
+          </div>
+          <form id="form-borrow" class="action-form">
+            <div class="field-group">
+              <label for="borrow-code" class="field-label">Book code</label>
+              <input id="borrow-code" type="number" step="1" class="input" placeholder="Enter book code" required />
+              <div id="borrow-book-hint" class="inline-hint"></div>
+            </div>
+            <div class="field-group">
+              <label for="borrow-name" class="field-label">Borrower name</label>
+              <input id="borrow-name" type="text" class="input" placeholder="Enter borrower's name" required />
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Borrow Copy</button>
+          </form>
+          <div id="borrow-feedback" class="feedback-box is-hidden" aria-live="polite"></div>
+        </div>
+
+        <!-- Case 8: Return a copy -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Return a Copy</h2>
+            <p class="card-subtitle">Automatically transfers the copy if someone is waiting in the FIFO queue.</p>
+          </div>
+          <form id="form-return" class="action-form">
+            <div class="field-group">
+              <label for="return-code" class="field-label">Book code</label>
+              <input id="return-code" type="number" step="1" class="input" placeholder="Enter book code" required />
+              <div id="return-book-hint" class="inline-hint"></div>
+            </div>
+            <div class="field-group">
+              <label for="return-id" class="field-label">Your borrower ID</label>
+              <input id="return-id" type="number" step="1" class="input" placeholder="Enter borrower ID" required />
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Return Copy</button>
+          </form>
+          <div id="return-feedback" class="feedback-box is-hidden" aria-live="polite"></div>
+        </div>
+
+        <!-- Case 9: Reserve (join waiting queue) -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Reserve (Join Waiting Queue)</h2>
+            <p class="card-subtitle">Available only when every copy of the book is currently borrowed.</p>
+          </div>
+          <form id="form-reserve" class="action-form">
+            <div class="field-group">
+              <label for="reserve-code" class="field-label">Book code</label>
+              <input id="reserve-code" type="number" step="1" class="input" placeholder="Enter book code" required />
+              <div id="reserve-book-hint" class="inline-hint"></div>
+            </div>
+            <div class="field-group">
+              <label for="reserve-name" class="field-label">Your name</label>
+              <input id="reserve-name" type="text" class="input" placeholder="Enter your name" required />
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Join Waiting Queue</button>
+          </form>
+          <div id="reserve-feedback" class="feedback-box is-hidden" aria-live="polite"></div>
+        </div>
+
+        <!-- Case 10: Show a book's waiting queue -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Show Waiting Queue</h2>
+            <p class="card-subtitle">Inspect the linked-node FIFO queue for a specific book code.</p>
+          </div>
+          <form id="form-queue" class="action-form">
+            <div class="field-group">
+              <label for="queue-code" class="field-label">Book code</label>
+              <input id="queue-code" type="number" step="1" class="input" placeholder="Enter book code" required />
+              <div id="queue-book-hint" class="inline-hint"></div>
+            </div>
+            <button type="submit" class="btn btn-secondary btn-full">Show Waiting Queue</button>
+          </form>
+          <div id="queue-feedback" class="feedback-box is-hidden" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 3: RECORDS ==================== -->
+    <section id="section-records" class="desk-section" aria-labelledby="records-heading">
+      <div class="section-header">
+        <div>
+          <h1 id="records-heading" class="section-title">Records &amp; Index</h1>
+          <p class="section-desc">
+            Inspect the LIFO transaction history stack (max 50 entries) and view BST in-order and pre-order traversals.
+          </p>
+        </div>
+      </div>
+
+      <div class="records-grid">
+        <!-- Case 11: Transaction history (stack) -->
+        <div class="card">
+          <div class="card-header card-header--split">
+            <div>
+              <h2 class="card-title">Transaction History (Stack)</h2>
+              <p class="card-subtitle">Array-backed LIFO stack. Oldest entry drops if capacity reaches 50.</p>
+            </div>
+            <span class="badge" id="history-count-badge">0 / 50</span>
+          </div>
+
+          <div class="button-group" role="group" aria-label="Stack operations">
+            <button type="button" id="btn-history-all" class="btn btn-primary btn-sm">Show All (Newest First)</button>
+            <button type="button" id="btn-history-peek" class="btn btn-secondary btn-sm">Peek Latest</button>
+            <button type="button" id="btn-history-pop" class="btn btn-danger btn-sm">Pop Latest</button>
+          </div>
+
+          <div id="history-output" class="records-output" aria-live="polite">
+            <p class="empty-title">[Info] The history is empty.</p>
+          </div>
+        </div>
+
+        <!-- Case 12: BST Traversals -->
+        <div class="card">
+          <div class="card-header card-header--split">
+            <div>
+              <h2 class="card-title">BST Traversals</h2>
+              <p class="card-subtitle">Binary Search Tree indexed by unique book code.</p>
+            </div>
+            <button type="button" id="btn-bst-traverse" class="btn btn-secondary btn-sm">Traverse BST</button>
+          </div>
+
+          <div id="bst-output" class="records-output" aria-live="polite">
+            <p class="empty-title">[Info] No books in the index yet.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>PentaBook — CS212 Library Borrowing Desk</span>
+      <span class="footer-note">Interactive frontend mirroring the C++ data structures (Linked List, BST, Queue, Stack).</span>
+    </div>
+  </footer>
+</body>
+</html>
